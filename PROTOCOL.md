@@ -1,6 +1,6 @@
 # OpenPulse analysis protocol
 
-**Status:** DRAFT, awaiting approval by Abdul-Salam Adebayo. No model has been trained under this protocol.
+**Status:** APPROVED by Abdul-Salam Adebayo on 2026-12-22, before any model was trained under this protocol.
 
 **Research question:** Can confidence tiers identify the predictions a heart disease screening model is likely to get wrong, and does calibration improve them?
 
@@ -192,3 +192,4 @@ Approving this draft accepts the defaults below.
 |---|---|---|
 | 2026-12-22 | First draft | |
 | 2026-12-22 | Added results by risk band and false reassurance. Stated that model settings follow the original code | Review of the original application, before approval and before any model was trained |
+| 2026-12-22 | Approved with the four defaults unchanged | Author's decision, before any model was trained |

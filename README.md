@@ -8,7 +8,7 @@ OpenPulse was previously named CardioXAI. The original application is at https:/
 
 ## Status
 
-The data have been inspected and `PROTOCOL.md` is a draft awaiting the author's approval. No model has been trained in this repository.
+The data have been inspected and the author approved `PROTOCOL.md` on 2026-12-22. No model has been trained in this repository.
 
 ## Contents
 
