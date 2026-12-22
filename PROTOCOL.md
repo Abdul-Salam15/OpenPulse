@@ -62,7 +62,7 @@ All splits are stratified by outcome. The test set is drawn once with seed 42. T
 
 ## 3. Models
 
-Logistic regression, random forest and XGBoost use the original hyperparameters with no further tuning.
+Logistic regression, random forest and XGBoost use the original hyperparameters with no further tuning. "Original" means what the CardioXAI code does (`ml_pipeline/train_models.py`). That code applies no feature scaling, no outlier capping and no hyperparameter search, so neither does this study.
 
 - Logistic regression: `lbfgs`, `max_iter=1000`
 - Random forest: 200 trees, `max_depth=15`, `min_samples_split=5`
@@ -107,6 +107,10 @@ The original rules are evaluated unchanged on the version closest to the origina
 - High: disagreement <= 0.15 and entropy <= 0.85
 - Low: disagreement > 0.25 or entropy > 0.95
 - Medium: everything else
+
+In terms of the ensemble probability, entropy alone puts anyone between about 0.37 and 0.63 in the low tier and lets nobody between about 0.28 and 0.72 into the high tier.
+
+The original application showed people a risk band and not a yes or no label. The bands were low (below 30%), moderate (30% to 60%) and high (above 60%), and the score was withheld in the low tier. Tier results are therefore also broken down by band. The outcome of most concern is **false reassurance**, meaning a person who reports heart disease, is not in the low tier and is shown a low risk band. Its count and its share of all positives are reported.
 
 Size, error rate and missed cases are reported per tier. Routing the low tier is compared with each score routing the same number of people. The same rules are then applied to the calibrated version to show how the tiers change.
 
@@ -187,3 +191,4 @@ Approving this draft accepts the defaults below.
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-22 | First draft | |
+| 2026-12-22 | Added results by risk band and false reassurance. Stated that model settings follow the original code | Review of the original application, before approval and before any model was trained |
