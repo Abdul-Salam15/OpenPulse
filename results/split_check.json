@@ -1,0 +1,99 @@
+{
+  "all_rows": {
+    "rows": 253680,
+    "positives": 23893,
+    "positive_rate": 0.094186
+  },
+  "test": {
+    "rows": 50736,
+    "positives": 4779,
+    "positive_rate": 0.094193
+  },
+  "seeds": {
+    "42": {
+      "train": {
+        "rows": 152208,
+        "positives": 14336,
+        "positive_rate": 0.094187
+      },
+      "validation": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      },
+      "calibration": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      }
+    },
+    "43": {
+      "train": {
+        "rows": 152208,
+        "positives": 14336,
+        "positive_rate": 0.094187
+      },
+      "validation": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      },
+      "calibration": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      }
+    },
+    "44": {
+      "train": {
+        "rows": 152208,
+        "positives": 14336,
+        "positive_rate": 0.094187
+      },
+      "validation": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      },
+      "calibration": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      }
+    },
+    "45": {
+      "train": {
+        "rows": 152208,
+        "positives": 14336,
+        "positive_rate": 0.094187
+      },
+      "validation": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      },
+      "calibration": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      }
+    },
+    "46": {
+      "train": {
+        "rows": 152208,
+        "positives": 14336,
+        "positive_rate": 0.094187
+      },
+      "validation": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      },
+      "calibration": {
+        "rows": 25368,
+        "positives": 2389,
+        "positive_rate": 0.094174
+      }
+    }
+  }
+}

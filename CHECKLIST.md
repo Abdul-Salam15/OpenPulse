@@ -2,7 +2,7 @@
 
 Use this to follow the work from start to finish. `PROTOCOL.md` holds the full rules. If the two ever disagree, the protocol wins.
 
-**Now at:** Stage 2, waiting for the author's go-ahead.
+**Now at:** Stage 4, waiting for the author's go-ahead to train.
 
 ## How to use it
 
@@ -29,26 +29,26 @@ Use this to follow the work from start to finish. `PROTOCOL.md` holds the full r
 - [x] Settle the dataset year (Kaggle 2015 file) and the duplicates (keep all rows)
 - [x] Approve the protocol (2026-12-22) and its amendments (2026-12-23)
 - [x] Commit the protocol amendments
-- [ ] **You check:** read `scripts/inspect_data.py` and the amended protocol, then update the "Pending" entries in `AI_ASSISTANCE.md`
+- [x] **You check:** read `scripts/inspect_data.py` and the amended protocol, then update the "Pending" entries in `AI_ASSISTANCE.md`
 
 ## Stage 2. Python environment
 
-- [ ] Create an environment for this project only
-- [ ] Fix the version of every package in `requirements.txt`
-- [ ] Rerun the inspection inside it and get the same results
+- [x] Create an environment for this project only
+- [x] Fix the version of every package in `requirements.txt`
+- [x] Rerun the inspection inside it and get the same results
 - [ ] **You check:** you can activate the environment and run the inspection yourself
 
 ## Stage 3. Data splits
 
-Planned file: `scripts/make_splits.py`
+Files: `scripts/make_splits.py`, `scripts/check_splits.py` and `scripts/common.py`. Results: `results/split_check.json`
 
-- [ ] Draw the 20% test set once with seed 42 and save its row numbers
-- [ ] Split the rest into train, validation and calibration for seeds 42 to 46
-- [ ] Confirm that no row is in two sets and every row is used
-- [ ] Confirm that each set has a positive rate of about 9.42%
-- [ ] Make the development code unable to load the test rows by default
-- [ ] **You check:** set sizes are about 152,208 train, 25,368 validation, 25,368 calibration and 50,736 test
-- [ ] **STOP:** author reviews the splits
+- [x] Draw the 20% test set once with seed 42 and save its row numbers
+- [x] Split the rest into train, validation and calibration for seeds 42 to 46
+- [x] Confirm that no row is in two sets and every row is used
+- [x] Confirm that each set has a positive rate of about 9.42%
+- [x] Make the development code unable to load the test rows by default
+- [x] **You check:** set sizes are about 152,208 train, 25,368 validation, 25,368 calibration and 50,736 test
+- [x] **STOP:** author reviews the splits (approved 2026-12-23 22:48 WAT)
 
 ## Stage 4. Models
 

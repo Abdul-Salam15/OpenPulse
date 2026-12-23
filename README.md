@@ -18,6 +18,12 @@ The data have been inspected and the author approved `PROTOCOL.md` on 2026-12-22
 | `data/README.md` | Where the dataset comes from and how to get it |
 | `scripts/inspect_data.py` | Records size, columns, checksum, outcome rate and duplicates |
 | `results/data_inspection.json` | Output of that script |
+| `scripts/common.py` | Shared settings, and loading of the development sets |
+| `scripts/make_splits.py` | Creates the data splits once |
+| `scripts/check_splits.py` | Checks the splits against the protocol |
+| `splits/` | Row numbers of each set, without any survey answers |
+| `results/split_check.json` | Output of the split check |
+| `CHECKLIST.md` | Progress through the project |
 | `AI_ASSISTANCE.md` | Log of AI assistance for the disclosure statement |
 
 ## Reproduce the inspection
