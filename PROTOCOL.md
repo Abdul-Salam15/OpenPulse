@@ -1,10 +1,10 @@
 # OpenPulse analysis protocol
 
-**Status:** APPROVED by Abdul-Salam Adebayo on 2026-12-22, before any model was trained under this protocol.
+**Status:** APPROVED by Abdul-Salam Adebayo on 2026-12-22, before any model was trained under this protocol. Amended with the author's approval on 2026-12-23, also before any model was trained. The change log lists each amendment.
 
 **Research question:** Can confidence tiers identify the predictions a heart disease screening model is likely to get wrong, and does calibration improve them?
 
-Once approved, any change is recorded in the log at the end with its date and reason. Data figures below come from `results/data_inspection.json` unless another source is named.
+Any change after approval is recorded in the log at the end with its date and reason. Data figures below come from `results/data_inspection.json` unless another source is named.
 
 ## 1. Data
 
@@ -15,6 +15,8 @@ The file is the Kaggle Heart Disease Health Indicators Dataset, derived from the
 1. The published Kaggle file is named `heart_disease_health_indicators_BRFSS2015.csv` and has the row count (253,680) and column names the original project reports.
 2. Applying the original column selection and `drop_duplicates()` to it gives exactly 186,487 rows and a 12.2% positive rate, the figures the original project reports.
 3. The CSV inside the Kaggle archive is dated 10 March 2022, before data collection for the 2022 survey could have ended.
+
+The wrong label probably came from the original download code (`ml_pipeline/prepare_data.py`), which requests a Kaggle dataset titled `pytlak/brfss-2022-heart-disease-health-indicators`. That source has not been examined. The matching counts in point 2 indicate that the data actually used were the 2015 file.
 
 The year itself rests on the Kaggle author's label. The file has not been rebuilt from the CDC's raw 2015 data. The author's own `brfss2022.csv` was not available for this check, so its checksum should be compared with the one in `data/README.md`.
 
@@ -51,8 +53,8 @@ The remaining 23,899 exact repeats cannot be classified as errors or as differen
 
 | Set | Share | Used for |
 |---|---|---|
-| Train | 60% | Fitting models. SMOTE is applied here only |
-| Validation | 10% | Ensemble weights, choice of calibrator, classification threshold |
+| Train | 60% | Fitting models. Resampling and input scaling are fitted here only |
+| Validation | 10% | Choice of calibrator, classification threshold |
 | Calibration | 10% | Fitting calibrators only |
 | Test | 20% | One final evaluation |
 
@@ -62,17 +64,33 @@ All splits are stratified by outcome. The test set is drawn once with seed 42. T
 
 ## 3. Models
 
-Logistic regression, random forest and XGBoost use the original hyperparameters with no further tuning. "Original" means what the CardioXAI code does (`ml_pipeline/train_models.py`). That code applies no feature scaling, no outlier capping and no hyperparameter search, so neither does this study.
+Logistic regression, random forest and XGBoost use the original hyperparameters with no further tuning. "Original" means what the CardioXAI code does (`ml_pipeline/train_models.py`). That code applies no outlier capping and no hyperparameter search, so neither does this study. Tuning is not the subject of the paper.
 
-- Logistic regression: `lbfgs`, `max_iter=1000`
+- Logistic regression: `lbfgs`, `max_iter=1000`, inputs standardised with the mean and standard deviation of the data it is fitted on
 - Random forest: 200 trees, `max_depth=15`, `min_samples_split=5`
 - XGBoost: 200 trees, `max_depth=6`, `learning_rate=0.1`
 
-The ensemble averages XGBoost and logistic regression, weighted by validation AUC as in the original. Random forest is reported for comparison only. Every model is fitted with and without SMOTE.
+The original code did not standardise inputs. Doing so makes the logistic regression fit more reliable and is expected to change its predictions very little.
+
+The ensemble is the simple average of XGBoost and logistic regression. The original weighted them by validation AUC, which gave 0.502 and 0.498. Equal weights are nearly identical and leave one less quantity to set on validation data. Random forest is reported for comparison only.
+
+### Resampling
+
+Every model is fitted on three versions of the training set.
+
+| Version | Setting | Role |
+|---|---|---|
+| SMOTE | 5 neighbours, classes fully balanced, as in the original system | Primary |
+| None | Training data as they are | Reported beside the primary results in the main text |
+| SMOTENC | 5 neighbours, classes fully balanced | Secondary |
+
+The random seed for resampling and model fitting is the seed of the run (42 to 46). Resampling is applied to the unscaled inputs, as in the original system.
+
+Plain SMOTE interpolates between people, so it can create values that no one could report, such as 0.4 for a yes or no question. SMOTENC keeps categorical answers valid. It treats every input as categorical except `BMI`, `MentHlth` and `PhysHlth`. Synthetic values of those three are rounded to whole numbers, because all recorded values are whole numbers and a fraction would mark a row as synthetic. Rounding applies to the SMOTENC version only.
 
 ## 4. Calibration
 
-Three versions are compared: none, Platt scaling (logistic regression on the model's log-odds) and isotonic regression. Each is fitted to XGBoost and logistic regression separately on the calibration set, which keeps its natural positive rate. The calibrated probabilities are then averaged with weights set as in section 3. Calibrating the members first gives disagreement a clear meaning, since both probabilities are then on the same scale.
+Three versions are compared: none, Platt scaling (logistic regression on the model's log-odds) and isotonic regression. Each is fitted to XGBoost and logistic regression separately on the calibration set, which keeps its natural positive rate. The calibrated probabilities are then averaged with equal weights. Calibrating the members first gives disagreement a clear meaning, since both probabilities are then on the same scale.
 
 Averaging calibrated models does not guarantee a calibrated ensemble, so the ensemble's own reliability is reported. The main calibrated version is whichever of Platt or isotonic has the lower mean ensemble Brier score on validation across the five seeds. Both are reported.
 
@@ -102,7 +120,7 @@ Each score routes the most uncertain 5%, 10%, 20% and 30% of the test set. Every
 
 ### Original tiers
 
-The original rules are evaluated unchanged on the version closest to the original system (SMOTE, no calibration, 0.5 cutoff).
+The original rules are evaluated unchanged on the version closest to the original system (SMOTE, no calibration, 0.5 cutoff). It is not an exact copy, because this study keeps all rows, uses a different split, standardises inputs for logistic regression and weights the two models equally.
 
 - High: disagreement <= 0.15 and entropy <= 0.85
 - Low: disagreement > 0.25 or entropy > 0.95
@@ -126,13 +144,17 @@ The primary measure is the **share of all errors captured when 20% of cases are 
 
 Tests are two-sided with Holm correction across the three. A result in the opposite direction, or an interval that includes zero, is reported as plainly as a positive one. Everything else is secondary and labelled as such.
 
+**Key secondary measure: missed cases.** This is the share of all missed heart disease cases captured when 20% are routed. A missed case is a person who reports heart disease and is predicted negative. At 80% recall most errors are expected to be false alarms, so the primary measure could look good while missed cases do not improve. The same three comparisons are therefore reported for missed cases, directly beside the primary results. They are outside the Holm correction and are interpreted by their confidence intervals.
+
+**H2 with distance from the threshold.** Calibration will probably move the threshold well below 0.5 while entropy still peaks at 0.5. H2 could then fail because of how entropy is defined and not because calibration is unhelpful. The calibrated vs uncalibrated comparison is therefore repeated with the distance score and reported beside H2 as a secondary result.
+
 **Secondary measures**
 
 - AUC, average precision, Brier score and reliability curves
 - Error rate among those not routed
 - Missed heart disease cases among those not routed, as a count and as a share of all positives
 - Risk-coverage curves and the area under them
-- The primary measure at 5%, 10% and 30%, for every score, with and without SMOTE
+- The primary measure at 5%, 10% and 30%, for every score and every resampling version
 - Results by sex and by age group (18 to 44, 45 to 64, 65 and over), including calibration
 
 The study does not measure how accurate a physician would be. Routing results describe which errors leave the automated pathway and do not show that they are corrected.
@@ -141,13 +163,15 @@ The study does not measure how accurate a physician would be. Routing results de
 
 ### Is disagreement an artefact of SMOTE?
 
-This is tested and not assumed. For versions with and without SMOTE, before and after calibration, we report:
+This is tested and not assumed. For all three resampling versions, before and after calibration, we report:
 
 1. the mean signed difference p_xgb - p_lr, which shows a systematic shift between the models
 2. the AUC of disagreement for detecting errors
 3. the same AUC after subtracting the validation set mean difference on the log-odds scale
 
 The artefact explanation is supported if the shift is clearly larger with SMOTE and shrinks after calibration. If error detection also falls to about 0.5 after calibration, disagreement carried little beyond that shift.
+
+One possible mechanism is that XGBoost learns to recognise fractional answers as synthetic, and therefore positive, and then scores real people too low. This is a hypothesis. It is supported if the shift is clearly smaller with SMOTENC than with plain SMOTE. A similar shift under both would count against it.
 
 ## 8. Sensitivity checks
 
@@ -174,10 +198,11 @@ Every number in the paper must come from a file in `results/`.
 - The file has no missing values, so incomplete records appear to have been removed upstream. Those people may differ from the ones retained.
 - The file has no survey weights, so results describe this sample and not the US population.
 - The data are from 2015.
+- Plain SMOTE creates fractional values for yes or no and ordered answers. The primary models are trained on such values because the original system was.
 
 ## Decisions for the author
 
-Approving this draft accepts the defaults below.
+The author approved the defaults below on 2026-12-22.
 
 | | Decision | Default |
 |---|---|---|
@@ -193,3 +218,11 @@ Approving this draft accepts the defaults below.
 | 2026-12-22 | First draft | |
 | 2026-12-22 | Added results by risk band and false reassurance. Stated that model settings follow the original code | Review of the original application, before approval and before any model was trained |
 | 2026-12-22 | Approved with the four defaults unchanged | Author's decision, before any model was trained |
+| 2026-12-23 | Stated SMOTE settings and seeds, and added the fractional-value limitation | The approved text did not specify them |
+| 2026-12-23 | Added SMOTENC as a secondary version, with whole-number rounding of three inputs | To test whether fractional values drive the disagreement signal |
+| 2026-12-23 | No-SMOTE results reported beside the primary results | Readers need both to judge the effect of SMOTE |
+| 2026-12-23 | Standardised inputs for logistic regression | More reliable fitting |
+| 2026-12-23 | Equal ensemble weights in place of validation AUC weights | Nearly identical and simpler to defend |
+| 2026-12-23 | Missed cases made the key secondary measure | Most errors at high recall are expected to be false alarms |
+| 2026-12-23 | H2 also reported with the distance score | Entropy peaks at 0.5 and the calibrated threshold probably will not |
+| 2026-12-23 | Recorded the likely origin of the 2022 label | Found in the original download code |
